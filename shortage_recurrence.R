@@ -14,6 +14,9 @@
 #   fig5_predicted_by_class.png - adjusted predicted probability by class,
 #                                 and by prior shortage history
 #   fig6_predictive.png         - ROC on hold-out years + rolling backtest AUC
+#   figS1_validation_2025_2026.png - supplementary temporal validation
+#                                 (train 2021-2024, test 2025 -> 2026)
+#   tableS1_2026_by_class.csv   - observed vs predicted 2026 recurrence by class
 #   model_summary.txt           - LR test, AUCs, DeLong test
 # =============================================================================
 
@@ -346,6 +349,94 @@ fig6 <- fig6a + fig6b +
                   theme = theme(plot.title = element_text(face = "bold")))
 ggsave("figures/fig6_predictive.png", fig6, width = 13, height = 7, dpi = 300, bg = "white")
 
+# ---- 7b. Supplementary validation: 2025 -> 2026 ------------------------------
+# Train on index years 2021-2024 (outcomes 2022-2025), then predict which
+# products short in 2025 recur in 2026. This mimics using the model in
+# early 2026: every training outcome was already observed.
+# Note: if the export was pulled before 31 Dec 2026, 2026 is not yet complete
+# and recurrence in the test set will be slightly undercounted.
+sv_train <- filter(py, year <= 2024)
+sv_test  <- filter(py, year == 2025)
+
+sv_pred <- lapply(pred_models, function(f) fit_predict(f, sv_train, sv_test))
+sv_roc  <- lapply(sv_pred, function(p) roc(sv_test$recur, p, quiet = TRUE, ci = TRUE))
+sv_delong <- roc.test(sv_roc[["Features + therapeutic class"]],
+                      sv_roc[["History & shortage features"]], method = "delong")
+
+# Discrimination + calibration metrics for each model
+sv_metrics <- bind_rows(lapply(names(pred_models), function(k) {
+  p  <- sv_pred[[k]]; y <- sv_test$recur; lp <- qlogis(p)
+  cal_slope <- coef(glm(y ~ lp, family = binomial))[2]
+  cal_itl   <- coef(glm(y ~ offset(lp), family = binomial))[1]  # calibration-in-the-large
+  tibble(model = k,
+         auc = as.numeric(auc(sv_roc[[k]])),
+         auc_lo = ci(sv_roc[[k]])[1], auc_hi = ci(sv_roc[[k]])[3],
+         brier = mean((p - y)^2),
+         brier_null = mean((mean(sv_train$recur) - y)^2),   # predict training rate for everyone
+         mean_pred = mean(p), observed = mean(y),
+         cal_intercept = unname(cal_itl), cal_slope = unname(cal_slope))
+}))
+
+sv_lab <- with(sv_metrics, setNames(
+  sprintf("%s (AUC %.3f, %.3f-%.3f)", model, auc, auc_lo, auc_hi), model))
+
+sv_roc_df <- bind_rows(lapply(names(sv_roc), function(k)
+  tibble(model = k, fpr = 1 - sv_roc[[k]]$specificities,
+         tpr = sv_roc[[k]]$sensitivities))) %>% arrange(model, fpr, tpr)
+
+figS1a <- ggplot(sv_roc_df, aes(fpr, tpr, colour = model)) +
+  geom_abline(linetype = "dashed", colour = col_ref) +
+  geom_path(linewidth = 1) +
+  scale_colour_manual(values = model_cols, labels = sv_lab[names(model_cols)], name = NULL) +
+  coord_equal() +
+  labs(title = "A. Discrimination",
+       subtitle = sprintf("DeLong test, + class vs features only: p = %s",
+                          format.pval(sv_delong$p.value, digits = 2, eps = 1e-4)),
+       x = "1 - Specificity", y = "Sensitivity") +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+
+# Calibration: observed vs predicted by decile of predicted risk
+sv_cal <- bind_rows(lapply(names(sv_pred), function(k) {
+  tibble(model = k, p = sv_pred[[k]], y = sv_test$recur) %>%
+    mutate(bin = ntile(p, 10)) %>%
+    group_by(model, bin) %>%
+    summarise(pred = mean(p), obs = mean(y), n = n(), .groups = "drop") %>%
+    mutate(se = sqrt(obs * (1 - obs) / n))
+}))
+
+figS1b <- ggplot(sv_cal, aes(pred, obs, colour = model)) +
+  geom_abline(linetype = "dashed", colour = col_ref) +
+  geom_errorbar(aes(ymin = pmax(obs - 1.96 * se, 0), ymax = pmin(obs + 1.96 * se, 1)),
+                width = 0, alpha = .5) +
+  geom_line(alpha = .6) + geom_point(size = 2) +
+  scale_x_continuous(labels = scales::percent, limits = c(0, 1)) +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
+  scale_colour_manual(values = model_cols, name = NULL) +
+  coord_equal() +
+  labs(title = "B. Calibration (deciles of predicted risk)",
+       subtitle = sprintf("Observed 2026 recurrence %.1f%%; mean predicted (full model) %.1f%%",
+                          100 * mean(sv_test$recur),
+                          100 * sv_metrics$mean_pred[sv_metrics$model == "Features + therapeutic class"]),
+       x = "Predicted probability", y = "Observed recurrence in 2026") +
+  theme(legend.position = "bottom", legend.direction = "vertical")
+
+figS1 <- figS1a + figS1b +
+  plot_annotation(
+    title = "Supplementary Figure S1. Temporal validation: 2025 shortages -> 2026 recurrence",
+    subtitle = sprintf("Models trained on index years 2021-2024 (n = %s); tested on index year 2025 (n = %s)",
+                       format(nrow(sv_train), big.mark = ","), format(nrow(sv_test), big.mark = ",")),
+    theme = theme(plot.title = element_text(face = "bold")))
+ggsave("figures/figS1_validation_2025_2026.png", figS1, width = 13, height = 7.5,
+       dpi = 300, bg = "white")
+
+# Recurrence by class in 2026 vs. what the full model predicted (table for slides)
+sv_class_tab <- sv_test %>%
+  mutate(pred = sv_pred[["Features + therapeutic class"]]) %>%
+  group_by(atc_class) %>%
+  summarise(n = n(), observed = mean(recur), predicted = mean(pred), .groups = "drop") %>%
+  arrange(desc(observed))
+write_csv(sv_class_tab, "figures/tableS1_2026_by_class.csv")
+
 # ---- 8. Text summary ---------------------------------------------------------
 sink("figures/model_summary.txt")
 cat("Index product-years:", nrow(py), "\nProducts:", n_distinct(py$product),
@@ -361,5 +452,9 @@ cat("\nAdjusted ORs (cluster-robust if 'sandwich' installed):\n")
 print(coef_tab %>% select(label, OR, lo, hi) %>% arrange(desc(OR)), n = Inf)
 cat("\nAdjusted predicted probability by class:\n")
 print(pred_class %>% arrange(desc(p)), n = Inf)
+cat("\n=== Supplementary validation: train 2021-2024, test 2025 -> 2026 ===\n")
+print(as.data.frame(sv_metrics), digits = 3)
+cat("\nDeLong test (features + class vs features only):\n"); print(sv_delong)
+cat("\nObserved vs predicted 2026 recurrence by class:\n"); print(sv_class_tab, n = Inf)
 sink()
 cat("Done. Figures written to ./figures\n")

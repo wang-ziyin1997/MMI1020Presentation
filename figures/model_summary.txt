@@ -148,3 +148,64 @@ Adjusted predicted probability by class:
 30 Drugs affecting bone structure and mineralization     0.352 0.282 0.435    62
 31 Direct acting antivirals                              0.322 0.248 0.405   108
 32 Hormonal contraceptives for systemic use              0.321 0.217 0.434    70
+
+=== Supplementary validation: train 2021-2024, test 2025 -> 2026 ===
+                         model   auc auc_lo auc_hi brier brier_null mean_pred
+1                   Class only 0.571  0.536  0.607 0.233      0.235     0.445
+2  History & shortage features 0.676  0.641  0.711 0.218      0.235     0.451
+3 Features + therapeutic class 0.671  0.636  0.706 0.217      0.235     0.442
+  observed cal_intercept cal_slope
+1    0.336        -0.475     0.750
+2    0.336        -0.528     1.050
+3    0.336        -0.493     0.944
+
+DeLong test (features + class vs features only):
+
+	DeLong's test for two correlated ROC curves
+
+data:  sv_roc[["Features + therapeutic class"]] and sv_roc[["History & shortage features"]]
+Z = -0.61857, p-value = 0.5362
+alternative hypothesis: true difference in AUC is not equal to 0
+95 percent confidence interval:
+ -0.018871448  0.009817172
+sample estimates:
+AUC of roc1 AUC of roc2 
+  0.6711803   0.6757074 
+
+
+Observed vs predicted 2026 recurrence by class:
+# A tibble: 32 x 4
+   atc_class                                                n observed predicted
+   <fct>                                                <int>    <dbl>     <dbl>
+ 1 Antiepileptics                                          26    0.615     0.504
+ 2 Antithrombotic agents                                   22    0.545     0.537
+ 3 Beta-lactam antibacterials, penicillins                 13    0.538     0.434
+ 4 ACE inhibitors, plain                                   16    0.5       0.494
+ 5 Antidepressants                                         32    0.5       0.494
+ 6 Antipsychotics                                          30    0.5       0.505
+ 7 Psychostimulants and nootropics                         20    0.5       0.665
+ 8 Antiglaucoma preparations and miotics                   21    0.476     0.459
+ 9 Angiotensin II antagonists, plain                       20    0.45      0.483
+10 Lipid modifying agents, plain                           28    0.429     0.564
+11 Corticosteroids, plain                                  19    0.421     0.677
+12 Opioids                                                 22    0.409     0.510
+13 Drugs used in benign prostatic hypertrophy              11    0.364     0.412
+14 Other beta-lactam antibacterials                        14    0.357     0.482
+15 Drugs for peptic ulcer and gastroesophageal reflux ~    24    0.333     0.477
+16 Immunosuppressants                                      21    0.333     0.389
+17 Angiotensin II antagonists, combinations                10    0.3       0.370
+18 Antiinflammatory/antirheumatic prod.,non-steroids       20    0.3       0.564
+19 Other classes                                          431    0.297     0.395
+20 Antimigraine preparations                               17    0.294     0.428
+21 Beta blocking agents                                    17    0.294     0.485
+22 Other urologicals, incl antispasmodics                  17    0.294     0.537
+23 Direct acting antivirals                                14    0.286     0.281
+24 Drugs affecting bone structure and mineralization        4    0.25      0.401
+25 Blood glucose lowering drugs, excl. Insulins            21    0.238     0.524
+26 Hormonal contraceptives for systemic use                18    0.222     0.289
+27 Anesthetics, local                                      10    0.2       0.456
+28 Macrolides, lincosamides and streptogramins             11    0.182     0.516
+29 All other therapeutic products                          12    0.167     0.377
+30 ATC missing                                             31    0.129     0.276
+31 Anti-dementia drugs                                     17    0.118     0.507
+32 IV Solution additives                                    9    0.111     0.471
