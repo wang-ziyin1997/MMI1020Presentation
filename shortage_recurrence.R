@@ -41,11 +41,24 @@ test_years   <- 2024:2025
 dir.create("figures", showWarnings = FALSE)
 set.seed(2026)
 
+# Colours taken from the presentation slides
+col_title <- "#0B4F5C"   # dark teal  - slide titles
+col_main  <- "#0D8C86"   # teal       - slide accent / bars
+col_alt   <- "#0B4F5C"   # dark teal  - second series
+col_warm  <- "#D98E32"   # amber      - contrast series (class-only model)
+col_text  <- "#1F2933"   # body text
+col_ref   <- "#A5AAAB"   # grey       - reference lines, non-significant
+col_grid  <- "#D9EEEC"   # light teal - card borders -> grid lines
+col_bg    <- "#F4F8F8"   # slide background
+
 theme_set(theme_minimal(base_size = 12) +
-            theme(panel.grid.minor = element_blank(),
-                  plot.title = element_text(face = "bold"),
+            theme(text = element_text(colour = col_text),
+                  axis.text = element_text(colour = col_text),
+                  panel.grid.major = element_line(colour = col_grid),
+                  panel.grid.minor = element_blank(),
+                  plot.background = element_rect(fill = col_bg, colour = NA),
+                  plot.title = element_text(face = "bold", colour = col_title),
                   plot.title.position = "plot"))
-col_main <- "#3B6FB6"; col_alt <- "#2A9D78"; col_ref <- "#9AA0A6"
 
 # ---- 2. Read & clean ---------------------------------------------------------
 raw <- read_csv(csv_path, show_col_types = FALSE)
@@ -212,7 +225,7 @@ fig4 <- coef_tab %>%
   theme(legend.position = "bottom",
         strip.text.y = element_text(angle = 0, hjust = 0, face = "bold"),
         plot.subtitle = element_text(size = 9))
-ggsave("figures/fig4_coefficients.png", fig4, width = 10, height = 11, dpi = 300, bg = "white")
+ggsave("figures/fig4_coefficients.png", fig4, width = 10, height = 11, dpi = 300, bg = col_bg)
 
 # ---- 6. Figure 5: predicted recurrence probability ---------------------------
 # No supplier count in these 7 columns, so instead of "risk by supplier count"
@@ -269,8 +282,9 @@ fig5 <- fig5a + fig5b + plot_layout(widths = c(1.6, 1)) +
   plot_annotation(
     title = "Figure 5. Predicted probability of next-year shortage recurrence",
     subtitle = "Average marginal predictions from the full logistic model (other covariates held at observed values)",
-    theme = theme(plot.title = element_text(face = "bold")))
-ggsave("figures/fig5_predicted_by_class.png", fig5, width = 14, height = 10, dpi = 300, bg = "white")
+    theme = theme(plot.title = element_text(face = "bold", colour = col_title),
+                  plot.background = element_rect(fill = col_bg, colour = NA)))
+ggsave("figures/fig5_predicted_by_class.png", fig5, width = 14, height = 10, dpi = 300, bg = col_bg)
 
 # ---- 7. Figure 6: predictive performance -------------------------------------
 # Predictive models exclude index-year dummies (future years are unseen).
@@ -281,7 +295,7 @@ f_pred_class <- recur ~ atc_class
 pred_models  <- list("Class only" = f_pred_class,
                      "History & shortage features" = f_pred_base,
                      "Features + therapeutic class" = f_pred_full)
-model_cols <- c("Class only" = "#E3A33B",
+model_cols <- c("Class only" = col_warm,
                 "History & shortage features" = col_alt,
                 "Features + therapeutic class" = col_main)
 
@@ -346,8 +360,9 @@ fig6b <- ggplot(bt, aes(factor(test_year), auc, colour = model, group = model)) 
 
 fig6 <- fig6a + fig6b +
   plot_annotation(title = "Figure 6. Predictive performance of recurrence models",
-                  theme = theme(plot.title = element_text(face = "bold")))
-ggsave("figures/fig6_predictive.png", fig6, width = 13, height = 7, dpi = 300, bg = "white")
+                  theme = theme(plot.title = element_text(face = "bold", colour = col_title),
+                  plot.background = element_rect(fill = col_bg, colour = NA)))
+ggsave("figures/fig6_predictive.png", fig6, width = 13, height = 7, dpi = 300, bg = col_bg)
 
 # ---- 7b. Supplementary validation: 2025 -> 2026 ------------------------------
 # Train on index years 2021-2024 (outcomes 2022-2025), then predict which
@@ -425,9 +440,10 @@ figS1 <- figS1a + figS1b +
     title = "Supplementary Figure S1. Temporal validation: 2025 shortages -> 2026 recurrence",
     subtitle = sprintf("Models trained on index years 2021-2024 (n = %s); tested on index year 2025 (n = %s)",
                        format(nrow(sv_train), big.mark = ","), format(nrow(sv_test), big.mark = ",")),
-    theme = theme(plot.title = element_text(face = "bold")))
+    theme = theme(plot.title = element_text(face = "bold", colour = col_title),
+                  plot.background = element_rect(fill = col_bg, colour = NA)))
 ggsave("figures/figS1_validation_2025_2026.png", figS1, width = 13, height = 7.5,
-       dpi = 300, bg = "white")
+       dpi = 300, bg = col_bg)
 
 # Recurrence by class in 2026 vs. what the full model predicted (table for slides)
 sv_class_tab <- sv_test %>%
