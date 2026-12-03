@@ -1,8 +1,12 @@
 Data cut-off (latest date in export): 2026-12-30 
 
 Screening (onsets 2021-2025):
-onset_2021_2025     missing_end        negative        zero_day 
-          11428               0              50              50 
+ onset_2021_2025      missing_end         negative         zero_day 
+           11428                0               50               50 
+       companies      atc_classes      atc_missing   reason_missing 
+             184              183              383                0 
+exact_duplicates 
+             496 
 Reports analysed: 11378  | products: 2962 
 
 Duration (days):
@@ -38,6 +42,9 @@ Model 2: log_dur ~ atc_class + reason_grp + company_grp + year_f
 2  11320 13968 31    247.51 6.4704 < 2.2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Sensitivity, exact duplicates removed (n = 10882): R2 = 0.141, adj. R2 = 0.136, class F = 5.66, p = 6.5e-22
+Max change in exp(beta) vs main model: 0.112 
 
 Duration ratios exp(beta) with product-clustered 95% CI:
 # A tibble: 57 x 5

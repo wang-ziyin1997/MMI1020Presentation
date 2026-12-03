@@ -86,7 +86,16 @@ data_cutoff <- max(c(d0$start_date, d0$end_date), na.rm = TRUE)
 n_screen <- c(onset_2021_2025 = nrow(d0),
               missing_end     = sum(is.na(d0$end_date)),
               negative        = sum(d0$duration_days < 0, na.rm = TRUE),
-              zero_day        = sum(d0$duration_days == 0, na.rm = TRUE))
+              zero_day        = sum(d0$duration_days == 0, na.rm = TRUE),
+              companies       = n_distinct(d0$company),
+              atc_classes     = n_distinct(na.omit(d0$atc)),
+              atc_missing     = sum(is.na(d0$atc)),
+              reason_missing  = sum(is.na(d0$reason)),
+              # identical on all 7 columns: mostly different strengths (DINs) of the
+              # same brand, which the export does not distinguish -> kept, SEs
+              # clustered by product; removed in a sensitivity analysis below
+              exact_duplicates = sum(duplicated(d0[, c("brand", "company", "ingredient",
+                                                       "atc", "start", "end", "reason")])))
 
 d <- d0 %>%
   filter(!is.na(duration_days), duration_days >= 0) %>%   # exclude negative durations
@@ -158,6 +167,11 @@ f_lm <- log_dur ~ atc_class + reason_grp + company_grp + year_f
 m_lm <- lm(f_lm, data = d)
 m_lm_noclass <- update(m_lm, . ~ . - atc_class)
 f_class_test <- anova(m_lm_noclass, m_lm)            # partial F-test for ATC class
+
+# Sensitivity: drop exact duplicate records (one row per brand/company/dates/reason)
+d_dedup <- d %>% distinct(brand, company, ingredient, atc, start, end, reason, .keep_all = TRUE)
+m_lm_dedup <- lm(f_lm, data = d_dedup)
+f_class_dedup <- anova(update(m_lm_dedup, . ~ . - atc_class), m_lm_dedup)
 V_lm <- sandwich::vcovCL(m_lm, cluster = d$product)
 
 lm_tab <- tibble(term = names(coef(m_lm)), est = coef(m_lm), se = sqrt(diag(V_lm))) %>%
@@ -342,6 +356,11 @@ cat("\n=== Multiple linear regression: log(days + 1) ===\n")
 cat(sprintf("R2 = %.3f, adjusted R2 = %.3f, residual SE = %.3f\n",
             s_lm$r.squared, s_lm$adj.r.squared, s_lm$sigma))
 cat("\nPartial F-test for therapeutic class:\n"); print(f_class_test)
+cat(sprintf("\nSensitivity, exact duplicates removed (n = %d): R2 = %.3f, adj. R2 = %.3f, class F = %.2f, p = %.2g\n",
+            nrow(d_dedup), summary(m_lm_dedup)$r.squared, summary(m_lm_dedup)$adj.r.squared,
+            f_class_dedup$F[2], f_class_dedup$`Pr(>F)`[2]))
+cat("Max change in exp(beta) vs main model:",
+    round(max(abs(exp(coef(m_lm_dedup)[-1]) - exp(coef(m_lm)[names(coef(m_lm_dedup))[-1]])), na.rm = TRUE), 3), "\n")
 cat("\nDuration ratios exp(beta) with product-clustered 95% CI:\n")
 print(lm_tab %>% select(group, label, ratio, lo, hi) %>% arrange(group, desc(ratio)), n = Inf)
 cat("\n=== Chronological validation (develop 2021-2024, test 2025) ===\n")
