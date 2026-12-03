@@ -16,7 +16,7 @@
 #     proportional-hazards model with the same predictors
 #
 # Outputs (./figures):
-#   figD1_duration_descriptive.png - distribution + median duration by reason/year
+#   figD1_duration_descriptive.png - distribution + duration by year of onset
 #   figD2a-d_duration_*.png        - duration ratios from the linear model, one
 #                                    figure each for class, reason, company, year
 #   figD3_duration_validation.png  - 2025 hold-out: observed vs predicted, errors
@@ -154,14 +154,15 @@ box_panel <- function(var, title) {
     scale_x_log10(breaks = c(1, 8, 31, 91, 366, 1001), labels = c("0", "1 wk", "1 mo", "3 mo", "1 yr", "~3 yr")) +
     labs(title = title, x = "Duration (box = IQR, whiskers = 1.5 IQR)", y = NULL)
 }
-figD1 <- (figD1a / box_panel("reason_grp", "B. By reported reason") /
-            box_panel("year_f", "C. By year of onset")) +
-  plot_layout(heights = c(1.1, 1.2, 1)) +
+# Duration by reported reason is shown in Part 1 (Figure 3), so it is not
+# repeated here; this figure covers the overall distribution and year of onset.
+figD1 <- (figD1a / box_panel("year_f", "B. By year of onset")) +
+  plot_layout(heights = c(1.1, 1)) +
   plot_annotation(title = "Figure D1. Duration of reported drug shortages, 2021-2025",
                   subtitle = sprintf("n = %s reports; %d reports with end date before start date excluded",
                                      format(nrow(d), big.mark = ","), n_screen["negative"]),
                   theme = annot_theme)
-ggsave("figures/figD1_duration_descriptive.png", figD1, width = 10, height = 12, dpi = 300, bg = col_bg)
+ggsave("figures/figD1_duration_descriptive.png", figD1, width = 10, height = 8.5, dpi = 300, bg = col_bg)
 
 # ---- 4. Multiple linear regression (full 2021-2025 data) ---------------------
 f_lm <- log_dur ~ atc_class + reason_grp + company_grp + year_f
