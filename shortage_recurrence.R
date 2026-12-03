@@ -3,7 +3,8 @@
 # products with a recent shortage in Canada?
 #
 # Data : Drug Shortages Canada export (7 columns: brand, company, ingredient,
-#        ATC description, actual start year, actual end year, reason)
+#        ATC description, actual start date, actual end date, reason).
+#        Works with full dates (YYYY-MM-DD) or with year-only exports.
 # Unit : product-year. A "product" = brand name + company.
 #        Index year t = a year in which the product had a shortage START.
 # Outcome: recur = 1 if the same product has a new shortage START in year t+1.
@@ -29,7 +30,7 @@ invisible(lapply(pkgs, library, character.only = TRUE))
 
 # ---- 1. Settings -------------------------------------------------------------
 # Change this path to where your CSV lives
-csv_path <- "Canada_Shortage_Data_-_shortage_report_export.csv"
+csv_path <- "shortage_report_export_withdate.csv"
 args <- commandArgs(trailingOnly = TRUE)
 if (length(args)) csv_path <- args[1]
 
@@ -61,8 +62,16 @@ theme_set(theme_minimal(base_size = 12) +
                   plot.title.position = "plot"))
 
 # ---- 2. Read & clean ---------------------------------------------------------
-raw <- read_csv(csv_path, show_col_types = FALSE)
+raw <- read_csv(csv_path, show_col_types = FALSE,
+                col_types = cols(.default = col_character()))
 names(raw) <- c("brand", "company", "ingredient", "atc", "start", "end", "reason")
+
+# Dates may be full (YYYY-MM-DD) or year only (YYYY). Year-only values become
+# 1 January / 31 December so that the year-based analysis is unchanged.
+parse_date_or_year <- function(x, year_only_day) {
+  x <- str_squish(x)
+  as.Date(ifelse(str_detect(x, "^\\d{4}$"), paste0(x, year_only_day), x))
+}
 
 d <- raw %>%
   filter(!is.na(brand), !is.na(start)) %>%           # ~half the rows are blank
@@ -71,8 +80,11 @@ d <- raw %>%
     company    = str_squish(toupper(company)),
     ingredient = str_squish(toupper(ingredient)),
     atc        = str_squish(toupper(atc)),
-    start      = as.integer(start),
-    end        = as.integer(end),
+    start_date = parse_date_or_year(start, "-01-01"),
+    end_date   = parse_date_or_year(end,   "-12-31"),
+    start      = as.integer(format(start_date, "%Y")),   # year of onset
+    end        = as.integer(format(end_date,   "%Y")),   # year of resolution
+    duration_days = as.numeric(end_date - start_date),
     product    = paste(brand, company, sep = " | "),
     reason_grp = case_when(
       str_detect(reason, "manufacture")              ~ "Manufacturing disruption",
@@ -83,6 +95,9 @@ d <- raw %>%
       TRUE                                           ~ "Other"
     )
   )
+
+data_cutoff <- max(c(d$start_date, d$end_date), na.rm = TRUE)
+cat("Latest date in export:", format(data_cutoff), "\n")
 
 # One ATC class per product (most frequent non-missing value)
 prod_atc <- d %>%
