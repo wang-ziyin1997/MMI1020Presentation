@@ -15,16 +15,15 @@ test_years    <- 2025
 min_class_n   <- 100         
 min_company_n <- 150         
 
-# Colours matched to the Part 1 figures (blue scheme, white background)
-col_main  <- "#4477AA"   # main blue (bars, points, significant estimates)
-col_light <- "#A8C4DE"   # light blue (box fill, secondary)
-col_alt   <- "#228833"   # green  - second series
-col_warm  <- "#EE6677"   # red    - contrast series
-col_title <- "#333333"   # titles
-col_text  <- "#333333"   # body text
-col_ref   <- "#999999"   # grey   - reference lines, non-significant
-col_grid  <- "#D9D9D9"   # light grey grid / axis lines
-col_bg    <- "#FFFFFF"   # white background
+col_main  <- "#4477AA"   
+col_light <- "#A8C4DE"   
+col_alt   <- "#228833"   
+col_warm  <- "#EE6677"   
+col_title <- "#333333"   
+col_text  <- "#333333"   
+col_ref   <- "#999999"   
+col_grid  <- "#D9D9D9"   
+col_bg    <- "#FFFFFF"   
 pal6      <- c("#4477AA", "#EE6677", "#228833", "#CCBB44", "#66CCEE", "#AA3377")
 pal_years <- colorRampPalette(c("#A8C4DE", "#1F3F66"))(5)
 
@@ -112,7 +111,7 @@ write_csv(desc_tab %>% arrange(variable, desc(reports)), "tableD1_descriptive.cs
 #           label = sprintf("Median %d days", round(median(d$duration_days))),
 #           colour = col_title, size = 3.5) +
 #  scale_x_log10(breaks = c(1, 8, 31, 91, 366, 1001), labels = c("0", "1 wk", "1 mo", "3 mo", "1 yr", "~3 yr")) +
-#  labs(title = "A. Distribution (log scale)", x = "Shortage duration", y = "Reports")
+#  labs(title = "", x = "Shortage duration", y = "Reports")
 # duration years
 #ggplot(d, aes(x = duration_days + 1, y = fct_reorder(.data[['year_f']], duration_days, median))) +
 #  geom_boxplot(fill = col_grid, colour = col_alt, outlier.shape = NA, width = .6) +
@@ -286,43 +285,3 @@ km_plot <- function(var, pal, title) {
 }
 reason_survival <- km_plot("reason_grp", pal6, "A. By reported reason")
 ggsave("survival.png",reason_survival, width = 9,height = 5)
-#figS2 <- (km_plot("reason_grp", pal6, "A. By reported reason") /
-#            km_plot("year_f", pal_years, "B. By year of onset")) +
-#  plot_annotation(title = "Figure S2. Kaplan-Meier time to shortage resolution",
-#                  subtitle = "Shaded bands = 95% CI; log-rank tests in duration_summary.txt",
-#                  theme = annot_theme)
-#ggsave("figures/figS2_km_curves.png", figS2, width = 11, height = 9, dpi = 300, bg = col_bg)
-
-#logrank_reason <- survdiff(Surv(surv_time, event) ~ reason_grp, data = d)
-#logrank_year   <- survdiff(Surv(surv_time, event) ~ year_f, data = d)
-
-# Cox model: HR > 1 = faster resolution (SHORTER shortage); robust SEs by product
-#m_cox <- coxph(Surv(surv_time, event) ~ atc_class + reason_grp + company_grp + year_f,
-#               data = d, cluster = product)
-#m_cox_noclass <- coxph(Surv(surv_time, event) ~ reason_grp + company_grp + year_f, data = d)
-#m_cox_naive   <- coxph(Surv(surv_time, event) ~ atc_class + reason_grp + company_grp + year_f, data = d)
-#lrt_cox <- anova(m_cox_noclass, m_cox_naive)          # LR test for class (model-based)
-#ph_test <- cox.zph(m_cox)                              # proportional-hazards check
-
-#cox_tab <- tibble(term = names(coef(m_cox)), est = coef(m_cox), se = sqrt(diag(vcov(m_cox)))) %>%
-#  mutate(ratio = exp(est), lo = exp(est - 1.96 * se), hi = exp(est + 1.96 * se),
-#         sig = lo > 1 | hi < 1,
-#         group = case_when(str_starts(term, "atc_class")   ~ "Therapeutic class (vs. other classes)",
-#                           str_starts(term, "company_grp") ~ "Company (vs. other companies)",
-#                           str_starts(term, "reason_grp")  ~ "Reason (vs. manufacturing disruption)",
-#                           TRUE                            ~ "Year of onset (vs. 2021)"),
-#         label = str_remove(term, "^(atc_class|company_grp|reason_grp|year_f)"))
-
-# Out-of-sample concordance on 2025 onsets (develop 2021-2024, no year term)
-#cox_dev <- coxph(Surv(surv_time, event) ~ atc_class + reason_grp + company_grp, data = filter(d, onset_year %in% dev_years))
-#test_s  <- filter(d, onset_year %in% test_years)
-#cindex_test <- concordance(Surv(surv_time, event) ~ predict(cox_dev, newdata = test_s),
-#                           data = test_s, reverse = TRUE)
-
-#figS3 <- forest(cox_tab,
-#                xlab = "Hazard ratio for resolution (log scale, 95% CI); > 1 = resolved faster (shorter)",
-#                title = "Figure S3. Cox model: factors associated with time to resolution",
-#                subtitle = sprintf("Same predictors as Figure D2; product-clustered 95%% CIs. LR test for class: chi-square(%d) = %.1f, %s. Global PH test %s. Test-set (2025) C-index = %.3f",
-#                                   lrt_cox$Df[2], lrt_cox$Chisq[2], fmt_p(lrt_cox$`Pr(>|Chi|)`[2]),
-#                                   fmt_p(ph_test$table["GLOBAL", "p"]), cindex_test$concordance))
-#ggsave("figures/figS3_cox_hr.png", figS3, width = 10, height = 14, dpi = 300, bg = col_bg)
