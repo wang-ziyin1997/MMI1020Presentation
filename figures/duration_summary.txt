@@ -1,0 +1,268 @@
+Reports: 11419 
+Share continuing into a later year: 0.261 
+
+# A tibble: 14 x 4
+# Groups:   start [5]
+   start span_cat           n  share
+   <int> <fct>          <int>  <dbl>
+ 1  2021 Same year       1429 0.772 
+ 2  2021 1 year later     306 0.165 
+ 3  2021 2+ years later   117 0.0632
+ 4  2022 Same year       1657 0.681 
+ 5  2022 1 year later     683 0.281 
+ 6  2022 2+ years later    93 0.0382
+ 7  2023 Same year       2101 0.752 
+ 8  2023 1 year later     597 0.214 
+ 9  2023 2+ years later    96 0.0344
+10  2024 Same year       1753 0.720 
+11  2024 1 year later     594 0.244 
+12  2024 2+ years later    88 0.0361
+13  2025 Same year       1500 0.787 
+14  2025 1 year later     405 0.213 
+
+LR test for therapeutic class:
+Analysis of Deviance Table
+
+Model 1: long_shortage ~ reason_grp + company_grp + year_f
+Model 2: long_shortage ~ reason_grp + company_grp + year_f + atc_class
+  Resid. Df Resid. Dev Df Deviance  Pr(>Chi)    
+1     11392      12394                          
+2     11361      12249 31   144.51 < 2.2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Adjusted ORs (product-clustered SEs):
+# A tibble: 53 x 5
+   group                                 label                    OR    lo    hi
+   <chr>                                 <chr>                 <dbl> <dbl> <dbl>
+ 1 Company (vs. other companies)         Sun Pharma Canada Inc 2.47  1.69  3.61 
+ 2 Company (vs. other companies)         Jamp Pharma Corporat~ 2.02  1.46  2.81 
+ 3 Company (vs. other companies)         Auro Pharma Inc       1.38  1.02  1.86 
+ 4 Company (vs. other companies)         Pharmascience Inc     1.13  0.719 1.76 
+ 5 Company (vs. other companies)         Pfizer Canada Ulc     1.02  0.749 1.38 
+ 6 Company (vs. other companies)         Taro Pharmaceuticals~ 0.988 0.723 1.35 
+ 7 Company (vs. other companies)         Glaxosmithkline Inc   0.835 0.593 1.18 
+ 8 Company (vs. other companies)         Accord Healthcare Inc 0.801 0.522 1.23 
+ 9 Company (vs. other companies)         Teva Canada Limited   0.798 0.646 0.986
+10 Company (vs. other companies)         Sanis Health Inc      0.780 0.534 1.14 
+11 Company (vs. other companies)         Fresenius Kabi Canad~ 0.628 0.425 0.928
+12 Company (vs. other companies)         Omega Laboratories L~ 0.597 0.388 0.918
+13 Company (vs. other companies)         Sanofi-Aventis Canad~ 0.559 0.341 0.916
+14 Company (vs. other companies)         Mylan Pharmaceutical~ 0.500 0.344 0.728
+15 Company (vs. other companies)         Bausch Health, Canad~ 0.431 0.267 0.697
+16 Company (vs. other companies)         Apotex Inc            0.425 0.332 0.544
+17 Company (vs. other companies)         Sandoz Canada Incorp~ 0.368 0.287 0.471
+18 Reason (vs. manufacturing disruption) GMP compliance        1.70  1.19  2.43 
+19 Reason (vs. manufacturing disruption) Ingredient shortage   1.48  1.05  2.10 
+20 Reason (vs. manufacturing disruption) Other                 1.15  0.857 1.54 
+21 Reason (vs. manufacturing disruption) Demand increase       0.778 0.637 0.950
+22 Reason (vs. manufacturing disruption) Shipping delay        0.349 0.268 0.453
+23 Therapeutic class (vs. other classes) Quinolone antibacter~ 3.02  1.92  4.74 
+24 Therapeutic class (vs. other classes) Angiotensin II antag~ 2.77  1.83  4.18 
+25 Therapeutic class (vs. other classes) ACE inhibitors, comb~ 1.64  0.907 2.97 
+26 Therapeutic class (vs. other classes) IV Solution additives 1.49  0.921 2.42 
+27 Therapeutic class (vs. other classes) Drugs used in benign~ 1.45  0.869 2.43 
+28 Therapeutic class (vs. other classes) Angiotensin II antag~ 1.43  0.979 2.09 
+29 Therapeutic class (vs. other classes) Beta-lactam antibact~ 1.42  0.937 2.16 
+30 Therapeutic class (vs. other classes) Other beta-lactam an~ 1.40  0.960 2.04 
+31 Therapeutic class (vs. other classes) Antithrombotic agents 1.28  0.921 1.77 
+32 Therapeutic class (vs. other classes) Dopaminergic agents   1.25  0.765 2.03 
+33 Therapeutic class (vs. other classes) Blood glucose loweri~ 1.24  0.774 1.99 
+34 Therapeutic class (vs. other classes) Antimigraine prepara~ 1.22  0.824 1.82 
+35 Therapeutic class (vs. other classes) Drugs for peptic ulc~ 1.20  0.866 1.67 
+36 Therapeutic class (vs. other classes) Other urologicals, i~ 1.17  0.734 1.86 
+37 Therapeutic class (vs. other classes) Direct acting antivi~ 1.13  0.677 1.88 
+38 Therapeutic class (vs. other classes) Lipid modifying agen~ 1.10  0.779 1.54 
+39 Therapeutic class (vs. other classes) Macrolides, lincosam~ 1.05  0.735 1.50 
+40 Therapeutic class (vs. other classes) ATC missing           1.04  0.746 1.45 
+41 Therapeutic class (vs. other classes) Antipsychotics        1.01  0.704 1.45 
+42 Therapeutic class (vs. other classes) Antidepressants       0.973 0.695 1.36 
+43 Therapeutic class (vs. other classes) Immunosuppressants    0.952 0.607 1.49 
+44 Therapeutic class (vs. other classes) ACE inhibitors, plain 0.920 0.610 1.39 
+45 Therapeutic class (vs. other classes) Beta blocking agents  0.876 0.526 1.46 
+46 Therapeutic class (vs. other classes) Antiinflammatory/ant~ 0.783 0.513 1.19 
+47 Therapeutic class (vs. other classes) Antiglaucoma prepara~ 0.746 0.487 1.14 
+48 Therapeutic class (vs. other classes) Opioids               0.718 0.474 1.09 
+49 Therapeutic class (vs. other classes) Antiepileptics        0.701 0.486 1.01 
+50 Therapeutic class (vs. other classes) Anesthetics, local    0.688 0.472 1.00 
+51 Therapeutic class (vs. other classes) Corticosteroids, pla~ 0.633 0.408 0.981
+52 Therapeutic class (vs. other classes) Psychostimulants and~ 0.602 0.349 1.04 
+53 Therapeutic class (vs. other classes) Anti-dementia drugs   0.585 0.278 1.23 
+
+Ordinal sensitivity model (2021-2023 starts), ORs for a longer span:
+                                                                             OR
+reason_grpDemand increase                                                  0.86
+reason_grpGMP compliance                                                   1.50
+reason_grpIngredient shortage                                              1.40
+reason_grpOther                                                            1.60
+reason_grpShipping delay                                                   0.43
+company_grpAccord Healthcare Inc                                           0.42
+company_grpApotex Inc                                                      0.53
+company_grpAuro Pharma Inc                                                 1.68
+company_grpBausch Health, Canada Inc.                                      0.47
+company_grpFresenius Kabi Canada Ltd                                       0.63
+company_grpGlaxosmithkline Inc                                             1.21
+company_grpJamp Pharma Corporation                                         2.00
+company_grpMylan Pharmaceuticals Ulc                                       0.66
+company_grpOmega Laboratories Limited                                      0.66
+company_grpPfizer Canada Ulc                                               1.50
+company_grpPharmascience Inc                                               1.73
+company_grpSandoz Canada Incorporated                                      0.44
+company_grpSanis Health Inc                                                1.43
+company_grpSanofi-Aventis Canada Inc                                       0.44
+company_grpSun Pharma Canada Inc                                           2.70
+company_grpTaro Pharmaceuticals Inc                                        1.53
+company_grpTeva Canada Limited                                             0.77
+year_f2022                                                                 1.54
+year_f2023                                                                 1.05
+atc_classACE inhibitors, combinations                                      1.47
+atc_classACE inhibitors, plain                                             0.69
+atc_classATC missing                                                       0.94
+atc_classAnesthetics, local                                                0.65
+atc_classAngiotensin II antagonists, combinations                          3.86
+atc_classAngiotensin II antagonists, plain                                 2.15
+atc_classAnti-dementia drugs                                               0.69
+atc_classAntidepressants                                                   1.14
+atc_classAntiepileptics                                                    0.78
+atc_classAntiglaucoma preparations and miotics                             0.39
+atc_classAntiinflammatory/antirheumatic prod.,non-steroids                 0.85
+atc_classAntimigraine preparations                                         0.76
+atc_classAntipsychotics                                                    0.83
+atc_classAntithrombotic agents                                             1.26
+atc_classBeta blocking agents                                              0.84
+atc_classBeta-lactam antibacterials, penicillins                           1.22
+atc_classBlood glucose lowering drugs, excl. Insulins                      1.40
+atc_classCorticosteroids, plain                                            0.62
+atc_classDirect acting antivirals                                          0.92
+atc_classDopaminergic agents                                               1.19
+atc_classDrugs for peptic ulcer and gastroesophageal reflux disease (GERD) 1.35
+atc_classDrugs used in benign prostatic hypertrophy                        1.73
+atc_classIV Solution additives                                             1.65
+atc_classImmunosuppressants                                                0.98
+atc_classLipid modifying agents, plain                                     1.46
+atc_classMacrolides, lincosamides and streptogramins                       1.01
+atc_classOpioids                                                           0.64
+atc_classOther beta-lactam antibacterials                                  1.35
+atc_classOther urologicals, incl antispasmodics                            1.27
+atc_classPsychostimulants and nootropics                                   0.47
+atc_classQuinolone antibacterials                                          3.80
+                                                                           2.5 %
+reason_grpDemand increase                                                   0.71
+reason_grpGMP compliance                                                    1.03
+reason_grpIngredient shortage                                               0.99
+reason_grpOther                                                             1.26
+reason_grpShipping delay                                                    0.34
+company_grpAccord Healthcare Inc                                            0.27
+company_grpApotex Inc                                                       0.42
+company_grpAuro Pharma Inc                                                  1.22
+company_grpBausch Health, Canada Inc.                                       0.28
+company_grpFresenius Kabi Canada Ltd                                        0.42
+company_grpGlaxosmithkline Inc                                              0.83
+company_grpJamp Pharma Corporation                                          1.47
+company_grpMylan Pharmaceuticals Ulc                                        0.41
+company_grpOmega Laboratories Limited                                       0.42
+company_grpPfizer Canada Ulc                                                1.10
+company_grpPharmascience Inc                                                1.17
+company_grpSandoz Canada Incorporated                                       0.35
+company_grpSanis Health Inc                                                 0.95
+company_grpSanofi-Aventis Canada Inc                                        0.28
+company_grpSun Pharma Canada Inc                                            1.85
+company_grpTaro Pharmaceuticals Inc                                         1.10
+company_grpTeva Canada Limited                                              0.63
+year_f2022                                                                  1.33
+year_f2023                                                                  0.91
+atc_classACE inhibitors, combinations                                       0.86
+atc_classACE inhibitors, plain                                              0.43
+atc_classATC missing                                                        0.68
+atc_classAnesthetics, local                                                 0.38
+atc_classAngiotensin II antagonists, combinations                           2.63
+atc_classAngiotensin II antagonists, plain                                  1.53
+atc_classAnti-dementia drugs                                                0.34
+atc_classAntidepressants                                                    0.88
+atc_classAntiepileptics                                                     0.56
+atc_classAntiglaucoma preparations and miotics                              0.20
+atc_classAntiinflammatory/antirheumatic prod.,non-steroids                  0.56
+atc_classAntimigraine preparations                                          0.46
+atc_classAntipsychotics                                                     0.61
+atc_classAntithrombotic agents                                              0.85
+atc_classBeta blocking agents                                               0.56
+atc_classBeta-lactam antibacterials, penicillins                            0.78
+atc_classBlood glucose lowering drugs, excl. Insulins                       0.93
+atc_classCorticosteroids, plain                                             0.40
+atc_classDirect acting antivirals                                           0.56
+atc_classDopaminergic agents                                                0.69
+atc_classDrugs for peptic ulcer and gastroesophageal reflux disease (GERD)  0.93
+atc_classDrugs used in benign prostatic hypertrophy                         1.08
+atc_classIV Solution additives                                              1.07
+atc_classImmunosuppressants                                                 0.61
+atc_classLipid modifying agents, plain                                      1.13
+atc_classMacrolides, lincosamides and streptogramins                        0.61
+atc_classOpioids                                                            0.46
+atc_classOther beta-lactam antibacterials                                   0.92
+atc_classOther urologicals, incl antispasmodics                             0.84
+atc_classPsychostimulants and nootropics                                    0.30
+atc_classQuinolone antibacterials                                           2.30
+                                                                           97.5 %
+reason_grpDemand increase                                                    1.04
+reason_grpGMP compliance                                                     2.19
+reason_grpIngredient shortage                                                1.97
+reason_grpOther                                                              2.05
+reason_grpShipping delay                                                     0.55
+company_grpAccord Healthcare Inc                                             0.66
+company_grpApotex Inc                                                        0.66
+company_grpAuro Pharma Inc                                                   2.29
+company_grpBausch Health, Canada Inc.                                        0.79
+company_grpFresenius Kabi Canada Ltd                                         0.94
+company_grpGlaxosmithkline Inc                                               1.77
+company_grpJamp Pharma Corporation                                           2.71
+company_grpMylan Pharmaceuticals Ulc                                         1.08
+company_grpOmega Laboratories Limited                                        1.04
+company_grpPfizer Canada Ulc                                                 2.04
+company_grpPharmascience Inc                                                 2.56
+company_grpSandoz Canada Incorporated                                        0.56
+company_grpSanis Health Inc                                                  2.17
+company_grpSanofi-Aventis Canada Inc                                         0.69
+company_grpSun Pharma Canada Inc                                             3.95
+company_grpTaro Pharmaceuticals Inc                                          2.13
+company_grpTeva Canada Limited                                               0.95
+year_f2022                                                                   1.79
+year_f2023                                                                   1.22
+atc_classACE inhibitors, combinations                                        2.49
+atc_classACE inhibitors, plain                                               1.10
+atc_classATC missing                                                         1.30
+atc_classAnesthetics, local                                                  1.11
+atc_classAngiotensin II antagonists, combinations                            5.66
+atc_classAngiotensin II antagonists, plain                                   3.04
+atc_classAnti-dementia drugs                                                 1.38
+atc_classAntidepressants                                                     1.47
+atc_classAntiepileptics                                                      1.08
+atc_classAntiglaucoma preparations and miotics                               0.78
+atc_classAntiinflammatory/antirheumatic prod.,non-steroids                   1.29
+atc_classAntimigraine preparations                                           1.25
+atc_classAntipsychotics                                                      1.13
+atc_classAntithrombotic agents                                               1.86
+atc_classBeta blocking agents                                                1.27
+atc_classBeta-lactam antibacterials, penicillins                             1.91
+atc_classBlood glucose lowering drugs, excl. Insulins                        2.10
+atc_classCorticosteroids, plain                                              0.96
+atc_classDirect acting antivirals                                            1.50
+atc_classDopaminergic agents                                                 2.05
+atc_classDrugs for peptic ulcer and gastroesophageal reflux disease (GERD)   1.96
+atc_classDrugs used in benign prostatic hypertrophy                          2.75
+atc_classIV Solution additives                                               2.54
+atc_classImmunosuppressants                                                  1.58
+atc_classLipid modifying agents, plain                                       1.87
+atc_classMacrolides, lincosamides and streptogramins                         1.66
+atc_classOpioids                                                             0.88
+atc_classOther beta-lactam antibacterials                                    1.99
+atc_classOther urologicals, incl antispasmodics                              1.90
+atc_classPsychostimulants and nootropics                                     0.74
+atc_classQuinolone antibacterials                                            6.26
+
+Hold-out performance (2025 starts):
+# A tibble: 3 x 6
+  model                      auc    lo    hi brier brier_null
+  <chr>                    <dbl> <dbl> <dbl> <dbl>      <dbl>
+1 Class only               0.539 0.509 0.570 0.171      0.171
+2 Reason + company         0.604 0.575 0.633 0.171      0.171
+3 Reason + company + class 0.620 0.591 0.649 0.171      0.171
