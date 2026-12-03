@@ -17,7 +17,8 @@
 #
 # Outputs (./figures):
 #   figD1_duration_descriptive.png - distribution + median duration by reason/year
-#   figD2_duration_regression.png  - duration ratios from the linear model
+#   figD2a-d_duration_*.png        - duration ratios from the linear model, one
+#                                    figure each for class, reason, company, year
 #   figD3_duration_validation.png  - 2025 hold-out: observed vs predicted, errors
 #   figS2_km_curves.png            - Kaplan-Meier time to resolution
 #   figS3_cox_hr.png               - Cox hazard ratios for resolution
@@ -202,14 +203,40 @@ forest <- function(tab, xlab, title, subtitle) {
           plot.subtitle = element_text(size = 9))
 }
 s_lm <- summary(m_lm)
-figD2 <- forest(lm_tab,
-  xlab = "Duration ratio = exp(beta) (log scale, 95% CI); > 1 = longer shortage",
-  title = "Figure D2. Factors associated with shortage duration (multiple linear regression)",
-  subtitle = sprintf("log(days + 1) ~ class + reason + company + year; n = %s; R2 = %.3f, adj. R2 = %.3f; F-test for class: F(%d, %d) = %.2f, %s; product-clustered 95%% CIs",
-                     format(nrow(d), big.mark = ","), s_lm$r.squared, s_lm$adj.r.squared,
-                     f_class_test$Df[2], f_class_test$Res.Df[2], f_class_test$F[2],
-                     fmt_p(f_class_test$`Pr(>F)`[2])))
-ggsave("figures/figD2_duration_regression.png", figD2, width = 10, height = 14, dpi = 300, bg = col_bg)
+# One figure per predictor group instead of one tall figure
+d2_specs <- list(
+  list(group = "Therapeutic class (vs. other classes)", file = "figD2a_duration_class",
+       title = "Figure D2a. Therapeutic class and shortage duration",
+       ref = "Reference: other (pooled small) classes",
+       extra = sprintf("F-test for class: F(%d, %d) = %.2f, %s", f_class_test$Df[2],
+                       f_class_test$Res.Df[2], f_class_test$F[2], fmt_p(f_class_test$`Pr(>F)`[2]))),
+  list(group = "Reason (vs. manufacturing disruption)", file = "figD2b_duration_reason",
+       title = "Figure D2b. Reported reason and shortage duration",
+       ref = "Reference: manufacturing disruption", extra = NULL),
+  list(group = "Company (vs. other companies)", file = "figD2c_duration_company",
+       title = "Figure D2c. Pharmaceutical company and shortage duration",
+       ref = "Reference: other (smaller) companies", extra = NULL),
+  list(group = "Year of onset (vs. 2021)", file = "figD2d_duration_year",
+       title = "Figure D2d. Year of onset and shortage duration",
+       ref = "Reference: 2021", extra = NULL)
+)
+for (sp in d2_specs) {
+  tab_g <- filter(lm_tab, group == sp$group)
+  fig <- forest(tab_g,
+    xlab = "Duration ratio = exp(beta) (log scale, 95% CI); > 1 = longer shortage",
+    title = sp$title,
+    subtitle = str_wrap(paste0(sp$ref, ". Adjusted for the other predictors in log(days + 1) ~ class + reason + company + year",
+                      sprintf(" (n = %s; R2 = %.3f, adj. R2 = %.3f). ", format(nrow(d), big.mark = ","),
+                              s_lm$r.squared, s_lm$adj.r.squared),
+                      if (!is.null(sp$extra)) paste0(sp$extra, ". ") else "",
+                      "Product-clustered 95% CIs."), width = 150)) +
+    geom_text(aes(x = hi, label = sprintf("%.2f", ratio)), hjust = -0.25, size = 3, show.legend = FALSE) +
+    scale_x_log10(expand = expansion(mult = c(0.05, 0.12))) +
+    theme(strip.text.y = element_blank(),
+          plot.subtitle = element_text(size = 9, lineheight = 1.1))
+  ggsave(sprintf("figures/%s.png", sp$file), fig, width = 10,
+         height = 2.5 + 0.32 * nrow(tab_g), dpi = 300, bg = col_bg)
+}
 
 # ---- 5. Chronological validation: develop 2021-2024, test 2025 ---------------
 dev  <- filter(d, onset_year %in% dev_years)
