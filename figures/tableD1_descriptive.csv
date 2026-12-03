@@ -1,0 +1,62 @@
+level,reports,products,median_days,q1,q3,variable
+Other classes,3984,1341,50,23,112.25,atc_class
+Antidepressants,597,121,58,29,126,atc_class
+"Lipid modifying agents, plain",528,75,49,24,127,atc_class
+Antipsychotics,454,80,56,27,121,atc_class
+Opioids,396,80,37.5,19,78,atc_class
+ATC missing,382,140,48,21,111,atc_class
+Antiepileptics,358,87,49.5,25.25,96.75,atc_class
+Psychostimulants and nootropics,339,34,38,18,73,atc_class
+"Angiotensin II antagonists, plain",298,52,66,22.25,166.5,atc_class
+"Blood glucose lowering drugs, excl. Insulins",262,58,53.5,21,128,atc_class
+Drugs for peptic ulcer and gastroesophageal reflux disease (GERD),259,64,50,21.5,119.5,atc_class
+Antithrombotic agents,251,54,58,24.5,112,atc_class
+"ACE inhibitors, plain",237,47,49,23,125,atc_class
+"Antiinflammatory/antirheumatic prod.,non-steroids",232,55,44.5,22,80,atc_class
+Beta blocking agents,222,46,55.5,28,117.75,atc_class
+"Corticosteroids, plain",220,46,62,28,124.25,atc_class
+"Other urologicals, incl antispasmodics",219,46,66,27,161.5,atc_class
+"Angiotensin II antagonists, combinations",183,40,111,42,269.5,atc_class
+Other beta-lactam antibacterials,179,42,61,30,127.5,atc_class
+Antimigraine preparations,173,52,52,20,110,atc_class
+Immunosuppressants,164,51,41,18,98.25,atc_class
+Antiglaucoma preparations and miotics,160,48,42.5,15,95.5,atc_class
+Direct acting antivirals,155,66,58,28,155.5,atc_class
+"Beta-lactam antibacterials, penicillins",147,35,75,31,166,atc_class
+IV Solution additives,142,35,84.5,27,171.5,atc_class
+"Macrolides, lincosamides and streptogramins",138,30,67,28,150,atc_class
+"Anesthetics, local",136,30,54,21,117.25,atc_class
+Drugs used in benign prostatic hypertrophy,136,36,66,23.75,160,atc_class
+Dopaminergic agents,112,22,51,21,119.75,atc_class
+Anti-dementia drugs,111,31,70,28.5,148.5,atc_class
+"ACE inhibitors, combinations",102,19,56.5,22,166,atc_class
+Quinolone antibacterials,102,26,110.5,59.25,231,atc_class
+Other companies,2391,1024,47,19,118,company_grp
+Teva Canada Limited,1856,283,68,30,147,company_grp
+Apotex Inc,1809,300,44,23,77,company_grp
+Sandoz Canada Incorporated,1444,280,28,14,64.25,company_grp
+Auro Pharma Inc,515,117,87,44,189.5,company_grp
+Jamp Pharma Corporation,413,145,140,66,283,company_grp
+Taro Pharmaceuticals Inc,405,78,75,38,126,company_grp
+Pfizer Canada Ulc,380,126,74,34,209.25,company_grp
+Sanis Health Inc,343,103,77,40,147,company_grp
+Accord Healthcare Inc,258,48,68.5,27.25,188.5,company_grp
+Pharmascience Inc,249,106,71,38,138,company_grp
+Mylan Pharmaceuticals Ulc,210,56,40,15,88.5,company_grp
+Sun Pharma Canada Inc,208,38,126.5,55.5,288.25,company_grp
+Glaxosmithkline Inc,203,58,36,20,63,company_grp
+Fresenius Kabi Canada Ltd,198,58,60,28,119,company_grp
+Omega Laboratories Limited,190,43,44,21.5,94.5,company_grp
+Sanofi-Aventis Canada Inc,155,47,43,16,120,company_grp
+"Bausch Health, Canada Inc.",151,52,46,26,78,company_grp
+Manufacturing disruption,7177,1939,58,28,123,reason_grp
+Demand increase,1772,799,50,22,115,reason_grp
+Shipping delay,1184,578,25,13,55,reason_grp
+Other,695,384,61,24,181,reason_grp
+GMP compliance,323,195,84,19,310,reason_grp
+Ingredient shortage,227,157,77,36,168,reason_grp
+2023,2784,1268,51,22,114,year_f
+2024,2428,1263,60,28,136.25,year_f
+2022,2427,1238,57,26,129,year_f
+2025,1901,997,56,23,117,year_f
+2021,1838,990,42,20,88.75,year_f
